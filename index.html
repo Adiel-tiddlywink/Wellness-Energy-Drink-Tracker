@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Energy Drink Tracker</title>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #000000;
+        color: rgb(146, 150, 199);
+        text-align: center;
+        padding: 20px;
+    }
+
+    h1 {
+        margin-bottom: 10px;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: auto;
+        background: #1f2f45;
+        padding: 30px;
+        border-radius: 12px;
+    }
+
+    input, select {
+        padding: 10px;
+        margin: 10px;
+        border-radius: 6px;
+        border: none;
+    }
+
+    .metrics {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 15px;
+    }
+
+    .metric-box {
+        background: #000000;
+        padding: 15px;
+        border-radius: 8px;
+        width: 45%;
+    }
+
+    .success {
+        color: #4193e5;
+        font-weight: bold;
+    }
+
+    .error {
+        color: #3dc5e4;
+        font-weight: bold;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Energy Drink Tracker</h1>
+
+    <label>Select your age:</label><br>
+    <input type="range" id="ageSlider" min="14" max="30" value="30" oninput="updateApp()">
+    <p>Age: <span id="ageValue">30</span></p>
+
+    <h3 id="recommendedText"></h3>
+
+    <label>Select Energy Drink:</label><br>
+    <select id="drinkSelect" onchange="updateApp()"></select>
+
+    <div class="metrics">
+        <div class="metric-box">
+            <p>Drink Caffeine</p>
+            <h2 id="drinkMg"></h2>
+        </div>
+        <div class="metric-box">
+            <p>Recommended Limit</p>
+            <h2 id="recMg"></h2>
+        </div>
+    </div>
+
+    <p id="feedback"></p>
+
+    <div id="chart"></div>
+</div>
+
+<script>
+const ageData = {
+    14:100, 15:102, 16:105, 17:110, 18:120,
+    19:125, 20:130, 21:135, 22:140, 23:145,
+    24:150, 25:155, 26:180, 27:200, 28:220,
+    29:240, 30:280
+};
+
+const drinkData = {
+    "Monster Energy":160,
+    "Redbull":80,
+    "Celsius":200,
+    "Bang":300,
+    "C4":200,
+    "Ghost":200,
+    "Fast Twitch":200,
+    "Alani":200
+};
+
+// Populate dropdown
+const drinkSelect = document.getElementById("drinkSelect");
+Object.keys(drinkData).forEach(drink => {
+    let option = document.createElement("option");
+    option.value = drink;
+    option.text = drink;
+    drinkSelect.appendChild(option);
+});
+
+function updateApp() {
+    let age = document.getElementById("ageSlider").value;
+    document.getElementById("ageValue").innerText = age;
+
+    let recMg = ageData[age];
+    let selectedDrink = drinkSelect.value;
+    let drinkMg = drinkData[selectedDrink];
+
+    document.getElementById("recommendedText").innerText =
+        `Recommended caffeine for age ${age}: ${recMg} mg`;
+
+    document.getElementById("drinkMg").innerText = drinkMg + " mg";
+    document.getElementById("recMg").innerText = recMg + " mg";
+
+    let feedback = document.getElementById("feedback");
+
+    if (drinkMg > recMg) {
+        let diff = drinkMg - recMg;
+        feedback.innerHTML = `⚠️ Exceeds limit by ${diff} mg`;
+        feedback.className = "error";
+    } else {
+        feedback.innerHTML = "✅ Within recommended limit";
+        feedback.className = "success";
+    }
+
+    // Plotly chart
+    let data = [{
+        x: ["Recommended", selectedDrink],
+        y: [recMg, drinkMg],
+        type: "bar"
+    }];
+
+    let layout = {
+        title: "Caffeine Comparison",
+        paper_bgcolor: "#1e293b",
+        plot_bgcolor: "#1e293b",
+        font: { color: "white" }
+    };
+
+    Plotly.newPlot("chart", data, layout);
+}
+// Initial load
+updateApp();
+</script>
+</body>
+</html>
